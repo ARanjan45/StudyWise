@@ -1,15 +1,24 @@
-export function filterSyllabusText(text: string) {
-  const lines = text.split("\n");
+export function filterSyllabusText(text: unknown) {
+  if (!text) return "";
+
+  // ✅ force safe string
+  const safeText =
+    Array.isArray(text)
+      ? text.join("\n")
+      : typeof text === "string"
+        ? text
+        : String(text);
+
+  const lines = safeText.split("\n");
 
   const cleaned = lines
     .map(line => line.trim())
     .filter(line =>
-      line.length > 5 &&
-      line.length < 150 &&
-      !line.match(/^\d+$/) &&
-      !line.toLowerCase().includes("copyright")
+      line.length > 3 &&
+      !line.toLowerCase().includes("course outcome") &&
+      !line.toLowerCase().includes("credits") &&
+      !line.toLowerCase().includes("marking scheme")
     );
 
-  // limit size to reduce AI cost
-  return cleaned.slice(0, 400).join("\n");
+  return cleaned.join("\n");
 }

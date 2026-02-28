@@ -29,9 +29,13 @@ export async function POST(req: NextRequest) {
     // Extract text using unpdf
     const { text } = await extractText(new Uint8Array(arrayBuffer));
 
+    const combinedText = Array.isArray(text)
+      ? text.join("\n")
+      : text;
+
     return NextResponse.json({
       success: true,
-      text,
+      text: combinedText,
     });
 
   } catch (error) {
